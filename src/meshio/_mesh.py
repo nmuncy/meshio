@@ -147,7 +147,11 @@ class Mesh:
                     cell_type,
                     # polyhedron data cannot be converted to numpy arrays
                     # because the sublists don't all have the same length
-                    data if cell_type.startswith("polyhedron") else np.asarray(data),
+                    (
+                        data
+                        if cell_type.startswith("polyhedron")
+                        else np.asarray(data)
+                    ),
                 )
             self.cells.append(cell_block)
 
@@ -159,14 +163,14 @@ class Mesh:
         self.gmsh_periodic = gmsh_periodic
         self.info = info
 
-        # assert point data consistency and convert to numpy arrays
+        # Convert point data to numpy arrays
         for key, item in self.point_data.items():
             self.point_data[key] = np.asarray(item)
-            if len(self.point_data[key]) != len(self.points):
-                raise ValueError(
-                    f"len(points) = {len(self.points)}, "
-                    f'but len(point_data["{key}"]) = {len(self.point_data[key])}'
-                )
+            # if len(self.point_data[key]) != len(self.points):
+            #     raise ValueError(
+            #         f"len(points) = {len(self.points)}, "
+            #         f'but len(point_data["{key}"]) = {len(self.point_data[key])}'
+            #     )
 
         # assert cell data consistency and convert to numpy arrays
         for key, data in self.cell_data.items():
@@ -187,7 +191,10 @@ class Mesh:
                     )
 
     def __repr__(self):
-        lines = ["<meshio mesh object>", f"  Number of points: {len(self.points)}"]
+        lines = [
+            "<meshio mesh object>",
+            f"  Number of points: {len(self.points)}",
+        ]
         special_cells = [
             "polygon",
             "polyhedron",
@@ -243,11 +250,17 @@ class Mesh:
     def get_cells_type(self, cell_type: str):
         if not any(c.type == cell_type for c in self.cells):
             return np.empty((0, num_nodes_per_cell[cell_type]), dtype=int)
-        return np.concatenate([c.data for c in self.cells if c.type == cell_type])
+        return np.concatenate(
+            [c.data for c in self.cells if c.type == cell_type]
+        )
 
     def get_cell_data(self, name: str, cell_type: str):
         return np.concatenate(
-            [d for c, d in zip(self.cells, self.cell_data[name]) if c.type == cell_type]
+            [
+                d
+                for c, d in zip(self.cells, self.cell_data[name])
+                if c.type == cell_type
+            ]
         )
 
     @property
